@@ -1,19 +1,25 @@
 name: daily-commit
 on:
   schedule:
-    - cron: "0 6 * * *"   # 06:00 UTC = 09:00 Addis Ababa
+    - cron: "0 6 * * *"   # 09:00 Addis Ababa
   workflow_dispatch:
 permissions:
   contents: write
 jobs:
   commit:
     runs-on: ubuntu-latest
+    env:
+      COMMITS: 20
     steps:
       - uses: actions/checkout@v4
       - run: |
-          date -u > last-updated.txt
           git config user.name "zenebumelaku"
-          git config user.email "melakuzenebu@gmail.com"
-          git add last-updated.txt
-          git commit -m "chore: daily update"
+          git config user.email "melakuzenebu3@gmail.com"
+
+          for i in $(seq 1 "$COMMITS"); do
+            echo "$(date -u) - update $i" > last-updated.txt
+            git add last-updated.txt
+            git commit -m "chore: daily update $i"
+          done
+
           git push
